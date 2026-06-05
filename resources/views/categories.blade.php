@@ -13,12 +13,12 @@
             <div class="col-auto ms-auto d-print-none">
                 <div class="btn-list">
                     <a href="#" class="btn btn-primary btn-5 d-none d-sm-inline-block" data-bs-toggle="modal"
-                        data-bs-target="#modal-report">
+                        data-bs-target="#createCategoryModal">
                         <i class="ti ti-plus icon"></i>
-                        Create new report
+                        New Category
                     </a>
                     <a href="#" class="btn btn-primary btn-6 d-sm-none btn-icon" data-bs-toggle="modal"
-                        data-bs-target="#modal-report" aria-label="Create new report">
+                        data-bs-target="#createCategoryModal" aria-label="Create new report">
                         <i class="ti ti-plus icon"></i>
                     </a>
                 </div>
@@ -27,210 +27,51 @@
     </div>
 @endsection
 @section('content')
-    <div class="row row-cards">
-        <div class="col-3">
-            <div class="card placeholder-glow">
-                <div class="ratio ratio-21x9 card-img-top placeholder"></div>
-                <div class="card-body">
-                    <div class="placeholder col-9 mb-3"></div>
-                    <div class="placeholder placeholder-xs col-10"></div>
-                    <div class="placeholder placeholder-xs col-11"></div>
-                    <div class="mt-3">
-                        <a href="#" tabindex="-1" class="btn btn-primary disabled placeholder col-4"
-                            aria-hidden="true"></a>
-                    </div>
-                </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Categories List</h3>
             </div>
+            <div class="table">
+                <table class="table card-table">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Category Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoriesTable">
+                        <tr>
+                            <td colspan="5" class="text-center">Loading categories...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </dov>
         </div>
-        <div class="col-3">
-            <div class="card placeholder-glow">
-                <div class="ratio ratio-21x9 card-img-top placeholder"></div>
-                <div class="card-body">
-                    <div class="placeholder col-9 mb-3"></div>
-                    <div class="placeholder placeholder-xs col-10"></div>
-                    <div class="placeholder placeholder-xs col-11"></div>
-                    <div class="mt-3">
-                        <a href="#" tabindex="-1" class="btn btn-primary disabled placeholder col-4"
-                            aria-hidden="true"></a>
+    </div>
+    <div class="modal modal-blur fade" id="createCategoryModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-3 modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <form id="createCategoryForm">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title">Modal title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-3">
-            <div class="card placeholder-glow">
-                <div class="ratio ratio-21x9 card-img-top placeholder"></div>
-                <div class="card-body">
-                    <div class="placeholder col-9 mb-3"></div>
-                    <div class="placeholder placeholder-xs col-10"></div>
-                    <div class="placeholder placeholder-xs col-11"></div>
-                    <div class="mt-3">
-                        <a href="#" tabindex="-1" class="btn btn-primary disabled placeholder col-4"
-                            aria-hidden="true"></a>
+                    <div class="modal-body">
+                        @include('partials.categories-form')
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-3">
-            <div class="card placeholder-glow">
-                <div class="ratio ratio-21x9 card-img-top placeholder"></div>
-                <div class="card-body">
-                    <div class="placeholder col-9 mb-3"></div>
-                    <div class="placeholder placeholder-xs col-10"></div>
-                    <div class="placeholder placeholder-xs col-11"></div>
-                    <div class="mt-3">
-                        <a href="#" tabindex="-1" class="btn btn-primary disabled placeholder col-4"
-                            aria-hidden="true"></a>
+                    <div class="modal-footer">
+                        <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Save</button>
                     </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-4">
-            <div class="row row-cards">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-auto">
-                                    <div class="avatar avatar-rounded placeholder"></div>
-                                </div>
-                                <div class="col">
-                                    <div class="placeholder placeholder-xs col-9"></div>
-                                    <div class="placeholder placeholder-xs col-7"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body py-5 text-center">
-                            <div>
-                                <div class="avatar avatar-rounded avatar-lg placeholder mb-3"></div>
-                            </div>
-                            <div class="mt w-75 mx-auto">
-                                <div class="placeholder col-9 mb-3"></div>
-                                <div class="placeholder placeholder-xs col-10"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-4">
-            <div class="row row-cards">
-                <div class="col-12">
-                    <div class="card placeholder-glow">
-                        <div class="ratio ratio-21x9 card-img-top placeholder"></div>
-                        <div class="card-body">
-                            <div class="placeholder col-9 mb-3"></div>
-                            <div class="placeholder placeholder-xs col-10"></div>
-                            <div class="placeholder placeholder-xs col-11"></div>
-                            <div class="mt-3">
-                                <a href="#" tabindex="-1" class="btn btn-primary disabled placeholder col-4"
-                                    aria-hidden="true"></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="card">
-                        <div class="row g-0 align-items-center placeholder-glow">
-                            <div class="col-3">
-                                <div class="ratio ratio-1x1 card-img-start placeholder"></div>
-                            </div>
-                            <div class="col">
-                                <div class="card-body">
-                                    <div class="placeholder col-9 mb-3"></div>
-                                    <div class="placeholder placeholder-xs col-10"></div>
-                                    <div class="placeholder placeholder-xs col-11"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-4">
-            <div class="row row-cards">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-body text-end placeholder-glow">
-                            <div class="placeholder col-9 mb-3"></div>
-                            <div class="placeholder placeholder-xs col-10"></div>
-                            <div class="placeholder placeholder-xs col-12"></div>
-                            <div class="placeholder placeholder-xs col-11"></div>
-                            <div class="placeholder placeholder-xs col-8"></div>
-                            <div class="placeholder placeholder-xs col-10"></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="card">
-                        <ul class="list-group list-group-flush placeholder-glow">
-                            <li class="list-group-item">
-                                <div class="row align-items-center">
-                                    <div class="col-auto">
-                                        <div class="avatar avatar-rounded placeholder"></div>
-                                    </div>
-                                    <div class="col-7">
-                                        <div class="placeholder placeholder-xs col-9"></div>
-                                        <div class="placeholder placeholder-xs col-7"></div>
-                                    </div>
-                                    <div class="col-2 ms-auto text-end">
-                                        <div class="placeholder placeholder-xs col-8"></div>
-                                        <div class="placeholder placeholder-xs col-10"></div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div class="row align-items-center">
-                                    <div class="col-auto">
-                                        <div class="avatar avatar-rounded placeholder"></div>
-                                    </div>
-                                    <div class="col-7">
-                                        <div class="placeholder placeholder-xs col-9"></div>
-                                        <div class="placeholder placeholder-xs col-7"></div>
-                                    </div>
-                                    <div class="col-2 ms-auto text-end">
-                                        <div class="placeholder placeholder-xs col-8"></div>
-                                        <div class="placeholder placeholder-xs col-10"></div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div class="row align-items-center">
-                                    <div class="col-auto">
-                                        <div class="avatar avatar-rounded placeholder"></div>
-                                    </div>
-                                    <div class="col-7">
-                                        <div class="placeholder placeholder-xs col-9"></div>
-                                        <div class="placeholder placeholder-xs col-7"></div>
-                                    </div>
-                                    <div class="col-2 ms-auto text-end">
-                                        <div class="placeholder placeholder-xs col-8"></div>
-                                        <div class="placeholder placeholder-xs col-10"></div>
-                                    </div>
-                                </div>
-                            </li>
-                            <li class="list-group-item">
-                                <div class="row align-items-center">
-                                    <div class="col-auto">
-                                        <div class="avatar avatar-rounded placeholder"></div>
-                                    </div>
-                                    <div class="col-7">
-                                        <div class="placeholder placeholder-xs col-9"></div>
-                                        <div class="placeholder placeholder-xs col-7"></div>
-                                    </div>
-                                    <div class="col-2 ms-auto text-end">
-                                        <div class="placeholder placeholder-xs col-8"></div>
-                                        <div class="placeholder placeholder-xs col-10"></div>
-                                    </div>
-                                </div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
+    @vite('resources/js/categories.js')
 @endsection
+

@@ -1,16 +1,17 @@
 <?php
 
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\CategoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('layouts.app');
 });
 
-Route::get('/categories', function () {
-    return view('categories');
-});
-
 Route::get('/units', [UnitController::class, 'index'])->name('units.index');
 Route::post('/units/store', [UnitController::class, 'store'])->name('units.store');
 Route::get('/units/fetch', [UnitController::class, 'fetchData'])->name('units.fetch');
+
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+Route::get('/categories/fetch', [CategoryController::class, 'fetchData'])->name('categories.fetch');
