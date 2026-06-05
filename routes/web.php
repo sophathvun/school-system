@@ -2,17 +2,13 @@
 
 
 use App\Http\Controllers\UnitController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
-use App\Models\Unit;
 use Illuminate\Support\Facades\Route;
 
 
 Route::get('/', function () {
     return view('layouts.app');
-});
-
-Route::get('/categories', function () {
-    return view('categories');
 });
 
 Route::get('/units', [UnitController::class, 'index'])->name('units.index');
@@ -24,3 +20,7 @@ Route::get('/units/fetch', [UnitController::class, 'fetchData'])->name('units.fe
 Route::get('/customers',[CustomerController::class, 'index'])->name('customers.index');
 Route::post('/customers/store',[CustomerController::class, 'store'])->name('customers.store');
 Route::get('/customers/fetch',[CustomerController::class, 'fetchData'])->name('customers.fetch');
+
+Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+Route::get('/categories/fetch', [CategoryController::class, 'fetchData'])->name('categories.fetch');
