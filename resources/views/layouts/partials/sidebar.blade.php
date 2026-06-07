@@ -241,6 +241,14 @@
                         <span class="nav-link-title">Units</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('units.index') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <i class="ti ti-tag icon"></i>
+                        </span>
+                        <span class="nav-link-title">Customer</span>
+                    </a>
+                </li>
             </ul>
             <!-- END NAVBAR MENU -->
         </div>
