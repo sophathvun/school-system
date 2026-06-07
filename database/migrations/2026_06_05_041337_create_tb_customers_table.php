@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('tb_customers', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 50)->nullable();
+            $table->string('name', 50);
             $table->integer('phone')->nullable();
             $table->timestamps();
         });

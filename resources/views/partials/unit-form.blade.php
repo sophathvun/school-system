@@ -1,4 +1,5 @@
 <div class="row g-3">
+    <input type="text" name="unit_id" id="unit_id">
     <div class="col-12">
         <label class="form-label">Unit Name</label>
         <input type="text" class="form-control" name="unit_name" id="unit_name" placeholder="Enter unit name">

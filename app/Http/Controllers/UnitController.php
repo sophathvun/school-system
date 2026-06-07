@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Unit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 class UnitController extends Controller
 {
@@ -16,11 +18,21 @@ class UnitController extends Controller
     // create new unit
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'unit_name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'status' => 'required|boolean',
+        // validate request data
+        $validator = Validator::make($request->all(), [
+            'unit_name' => ['required', 'string', 'max:20', 'unique:tb_units,unit_name'],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'boolean'],
         ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $validator->errors(),
+            ]);
+        }
+
+        $data = $validator->validated();
 
         Unit::create($data);
         return response()->json([
@@ -34,5 +46,44 @@ class UnitController extends Controller
     {
         $units = Unit::all();
         return response()->json($units);
+    }
+
+    // update unit
+    public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'unit_name' => ['required', 'string', 'max:20', 'unique:tb_units,unit_name,' . $id],
+            'description' => ['nullable', 'string'],
+            'status' => ['required', 'boolean'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $unit = Unit::findOrFail($id);
+        $data = $validator->validated();
+
+        $unit->update($data);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Unit updated successfully',
+        ]);
+    }
+
+    // delete unit
+    public function delete($id)
+    {
+        $unit = Unit::findOrFail($id);
+        $unit->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Unit deleted successfully',
+        ]);
     }
 }

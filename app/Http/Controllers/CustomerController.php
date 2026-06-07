@@ -7,13 +7,13 @@ use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-        public function index()
+    public function index()
     {
-        
+
         return view('customers');
     }
 
-        public function store(Request $request)
+    public function store(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:50',
@@ -26,7 +26,7 @@ class CustomerController extends Controller
             'message' => 'Customer created successfully',
         ]);
     }
-        public function fetchData()
+    public function fetchData()
     {
         $customers = Customer::all();
         return response()->json($customers);

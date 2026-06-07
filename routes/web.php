@@ -14,12 +14,14 @@ Route::get('/', function () {
 Route::get('/units', [UnitController::class, 'index'])->name('units.index');
 Route::post('/units/store', [UnitController::class, 'store'])->name('units.store');
 Route::get('/units/fetch', [UnitController::class, 'fetchData'])->name('units.fetch');
+Route::put('/units/update/{id}', [UnitController::class, 'update'])->name('units.update');
+Route::delete('/units/delete/{id}', [UnitController::class, 'delete'])->name('units.delete');
 
 
 //Customer
-Route::get('/customers',[CustomerController::class, 'index'])->name('customers.index');
-Route::post('/customers/store',[CustomerController::class, 'store'])->name('customers.store');
-Route::get('/customers/fetch',[CustomerController::class, 'fetchData'])->name('customers.fetch');
+Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+Route::post('/customers/store', [CustomerController::class, 'store'])->name('customers.store');
+Route::get('/customers/fetch', [CustomerController::class, 'fetchData'])->name('customers.fetch');
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
