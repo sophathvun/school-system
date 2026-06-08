@@ -22,6 +22,9 @@ Route::delete('/units/delete/{id}', [UnitController::class, 'delete'])->name('un
 Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
 Route::post('/customers/store', [CustomerController::class, 'store'])->name('customers.store');
 Route::get('/customers/fetch', [CustomerController::class, 'fetchData'])->name('customers.fetch');
+Route::put('/customers/update/{id}', [CustomerController::class, 'update']);
+Route::delete('/customers/delete/{id}', [CustomerController::class, 'delete']);
+
 
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');

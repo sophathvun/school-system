@@ -236,17 +236,18 @@
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('units.index') }}">
                         <span class="nav-link-icon d-md-none d-lg-inline-block">
-                            <i class="ti ti-tag icon"></i>
+                            <i class="ti ti-ruler-measure icon"></i>
                         </span>
                         <span class="nav-link-title">Units</span>
                     </a>
                 </li>
+
                 <li class="nav-item">
-                    <a class="nav-link" href="{{ route('units.index') }}">
+                    <a class="nav-link" href="{{ route('customers.index') }}">
                         <span class="nav-link-icon d-md-none d-lg-inline-block">
-                            <i class="ti ti-tag icon"></i>
+                            <i class="ti ti-users icon"></i>
                         </span>
-                        <span class="nav-link-title">Customer</span>
+                        <span class="nav-link-title">Customers</span>
                     </a>
                 </li>
             </ul>

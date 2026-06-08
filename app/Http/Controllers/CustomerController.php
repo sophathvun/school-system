@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Validator;
 use App\Models\Customer;
 use Illuminate\Http\Request;
 
@@ -26,9 +27,45 @@ class CustomerController extends Controller
             'message' => 'Customer created successfully',
         ]);
     }
+
     public function fetchData()
     {
         $customers = Customer::all();
         return response()->json($customers);
+    }
+
+     public function update(Request $request, $id)
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:50'],
+            'phone' => ['nullable', 'string', 'max:20'],
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Validation failed',
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $customer = Customer::findOrFail($id);
+        $customer->update($validator->validated());
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Customer updated successfully',
+        ]);
+    }
+
+    public function delete($id)
+    {
+        $customer = Customer::findOrFail($id);
+        $customer->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Customer deleted successfully',
+        ]);
     }
 }
