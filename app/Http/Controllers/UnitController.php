@@ -20,7 +20,7 @@ class UnitController extends Controller
         // validate request data
         $validator = Validator::make($request->all(), [
             'unit_name' => ['required', 'string', 'max:20', 'unique:tb_units,unit_name'],
-            'description' => ['nullable', 'string'],
+            'description' => ['required', 'string'], // required for testing
             'status' => ['required', 'boolean'],
         ]);
 
@@ -28,7 +28,7 @@ class UnitController extends Controller
             return response()->json([
                 'status' => 'error',
                 'message' => $validator->errors(),
-            ]);
+            ], 422);
         }
 
         $data = $validator->validated();
