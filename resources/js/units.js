@@ -1,5 +1,5 @@
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
+import { showToast, showConfirm } from "./helpers/alert";
 // DOM Elements
 const unitsTable = document.getElementById('unitsTable');
 const unitForm = document.getElementById('unitForm');
@@ -24,6 +24,9 @@ const fetchUnits = async () => {
     try {
         const response = await fetch('/units/fetch');
         allUnits = await response.json();
+
+        const isAactive = "<span class='badge bg-success-lt'>Active</span>";
+        const isInactive = "<span class='badge bg-danger-lt'>Inactive</span>";
         
         allUnits.forEach((unit, index) => {
             row += `
@@ -31,8 +34,8 @@ const fetchUnits = async () => {
                 <td>${index + 1}</td>
                 <td>${unit.unit_name}</td>
                 <td>${unit.description}</td>
-                <td>${unit.status ? 'Active' : 'Inactive'}</td>
-                <td>
+                <td>${unit.status ? isAactive : isInactive}</td>
+                <td class="text-center">
                     <button onclick="units.openEditModal(${unit.id})" class="btn btn-primary btn-sm"><i class="ti ti-pencil icon"></i>Edit</button>
                     <button onclick="units.deleteUnit(${unit.id})" class="btn btn-danger btn-sm"><i class="ti ti-trash icon"></i>Delete</button>                
                 </td>
@@ -70,6 +73,77 @@ const openEditModal = (unitId) => {
     bsModal.show();
 }
 
+// Clear errors and alerts on form submit
+const clearErrors = (form) =>{
+    const alert = form.querySelector("[data-form-alert]");
+    alert.textContent = '';
+    alert.classList.add("d-none");
+
+    form.querySelectorAll(".is-invalid").forEach((input) =>{
+        input.classList.remove("is-invalid");
+    })
+
+    form.querySelectorAll("[data-error-for]").forEach((span) =>{
+        span.textContent = '';
+    })
+}
+
+// Clear errors and alerts on field change
+const clearFieldError = (input, form) => {
+    input.classList.remove('is-invalid');
+
+    const errorSpan = form.querySelector(
+        `[data-error-for="${input.name}"]`
+    );
+
+    if (errorSpan) {
+        errorSpan.textContent = '';
+    }
+
+    // Hide alert only if no invalid fields remain
+    if (form.querySelectorAll('.is-invalid').length === 0) {
+        const alert = form.querySelector('[data-form-alert]');
+
+        if (alert) {
+            alert.textContent = '';
+            alert.classList.add('d-none');
+        }
+    }
+};
+
+unitForm.querySelectorAll('input, textarea').forEach((input) => {
+    input.addEventListener('keyup', function (e) {
+        clearFieldError(e.target, unitForm);
+    });
+});
+
+
+const showErrors = (form, error) => {
+
+    clearErrors(form);
+
+    const alert = form.querySelector("[data-form-alert]");
+    alert.textContent = 'Please fix the following errors:';
+    alert.classList.remove("d-none");
+
+    const errorList = error.message || {};
+
+    for (const name in errorList){
+        const messages = errorList[name];
+
+        const input = form.querySelector(`[name="${name}"]`);
+        const feedback = form.querySelector(`[data-error-for="${name}"]`);
+
+        if(input){
+            input.classList.add("is-invalid");
+        }
+
+        if(feedback){
+            feedback.textContent = messages[0];
+        }
+    }
+};
+
 // --- Create and update unit --- //
 unitForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -99,13 +173,14 @@ unitForm.addEventListener('submit', async (e) => {
     });
 
     const responseData = await response.json();
-    if(!response.ok) {
-        const errorMessage = responseData.text || 'An error occurred';
-        alert(errorMessage);
+
+    if(responseData.status === 'error'){
+        showErrors(unitForm, responseData);
         return;
     }
     if (responseData.status === 'success') {
-        alert(responseData.message);
+        // alert(responseData.message);
+        showToast('success', responseData.message);
         bsModal.hide();
         fetchUnits();
     }
@@ -116,7 +191,12 @@ unitForm.addEventListener('submit', async (e) => {
 
 // --- Delete unit --- //
 const deleteUnit = async (id) =>{
-    if(confirm('Are you sure you want to delete this unit?')) {
+    const result = await showConfirm(
+        'Delete Unit', 
+        'This record will be permanently deleted. Are you sure?',
+        'Delete');
+
+    if(result.isConfirmed) {
         try {
             const response = await fetch(`/units/delete/${id}`,{
             method: 'DELETE',
@@ -133,7 +213,7 @@ const deleteUnit = async (id) =>{
             return;
         }
         if (responseData.status === 'success') {
-            alert(responseData.message);
+            showToast('success', responseData.message);
             fetchUnits();
         }
         } catch (error) {
