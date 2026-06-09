@@ -30,7 +30,7 @@
             <div class="card-header">
                 <h3 class="card-title">Units List</h3>
             </div>
-            <div class="table">
+            <div class="table-responsive table-vcenter text-nowrap">
                 <table class="table card-table">
                     <thead>
                         <tr>
@@ -38,7 +38,7 @@
                             <th>Unit Name</th>
                             <th>Description</th>
                             <th>Status</th>
-                            <th>Actions</th>
+                            <th class="text-center">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="unitsTable">
