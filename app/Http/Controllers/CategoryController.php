@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Categories;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 
 class CategoryController extends Controller
 {
@@ -13,19 +14,28 @@ class CategoryController extends Controller
         return view('categories');
     }
 
-    // Create new category
+    // create new category
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'category_name' => 'required|string|max:255',
-            'description'   => 'nullable|string',
-            'status'        => 'required|boolean',
+        // validate request data
+        $validator = Validator::make($request->all(), [
+            'category_name' => ['required', 'string', 'max:255', 'unique:tb_categories,category_name'],
+            'description' => ['required', 'string'], // required for testing
+            'status' => ['required', 'boolean'],
         ]);
 
-        Categories::create($data);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $validator->errors(),
+            ], 422);
+        }
 
+        $data = $validator->validated();
+
+        Categories::create($data);
         return response()->json([
-            'status'  => 'success',
+            'status' => 'success',
             'message' => 'Category created successfully',
         ]);
     }
