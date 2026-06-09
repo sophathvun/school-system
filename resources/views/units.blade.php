@@ -48,6 +48,16 @@
                     </tbody>
                 </table>
             </div>
+            <div class="card-footer">
+                <div class="row g-2 justify-content-center justify-content-sm-between">
+                    <div class="col-auto d-flex align-items-center" id="pageInfor-container">
+                        <p class="m-0 text-secondary">Showing <strong>1 to 8</strong> of <strong>16 entries</strong></p>
+                    </div>
+                    <div class="col-auto" id="pagination-container">
+
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <div class="modal modal-blur fade" id="unitModal" tabindex="-1" role="dialog" aria-hidden="true">

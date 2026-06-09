@@ -14,6 +14,13 @@ class UnitController extends Controller
         return view('units');
     }
 
+    // fetch all units
+    public function fetchData()
+    {
+        $units = Unit::paginate(10);
+        return response()->json($units);
+    }
+
     // create new unit
     public function store(Request $request)
     {
@@ -38,13 +45,6 @@ class UnitController extends Controller
             'status' => 'success',
             'message' => 'Unit created successfully',
         ]);
-    }
-
-    // fetch all units
-    public function fetchData()
-    {
-        $units = Unit::all();
-        return response()->json($units);
     }
 
     // update unit
