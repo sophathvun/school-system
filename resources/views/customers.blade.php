@@ -12,15 +12,14 @@
             </div>
             <div class="col-auto ms-auto d-print-none">
                 <div class="btn-list">
-                    <a href="#" class="btn btn-primary btn-5 d-none d-sm-inline-block" data-bs-toggle="modal"
-                        data-bs-target="#createCustomerModal" id="btnNewCustomerExp">
+                    <button type="button" id="btnNewCustomerExp" class="btn btn-primary btn-5 d-none d-sm-inline-block">
                         <i class="ti ti-plus icon"></i>
                         New Customer
-                    </a>
-                    <a href="#" class="btn btn-primary btn-6 d-sm-none btn-icon" data-bs-toggle="modal"
-                        data-bs-target="#createCustomerModal" aria-label="Create new report" id="btnNewCustomerCol">
+                    </button>
+
+                    <button type="button" id="btnNewCustomerCol" class="btn btn-primary btn-6 d-sm-none btn-icon" aria-label="Create new customer">
                         <i class="ti ti-plus icon"></i>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
@@ -68,6 +67,44 @@
                         <button type="submit" class="btn btn-primary">Save</button>
                     </div>
                 </form>
+            </div>
+        </div>
+    </div>
+    <div class="modal modal-blur fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmModalTitle">
+                    Confirmation
+                </h5>
+
+                <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal">
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <p id="confirmModalMessage" class="mb-0"></p>
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="btn me-auto"
+                    data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-danger"
+                    id="confirmModalButton">
+                    Confirm
+                </button>
+                </div>
+
             </div>
         </div>
     </div>

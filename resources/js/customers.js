@@ -1,4 +1,5 @@
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+import { showToast, showConfirm } from "./tabler-toasts/alert";
 
 const customerTable = document.getElementById('customerTable');
 const createForm = document.getElementById('createCustomerForm');
@@ -8,7 +9,12 @@ const modalTitle = document.getElementById('customerModalTitle');
 const btnCCexp = document.getElementById('btnNewCustomerExp');
 const btnCCcol = document.getElementById('btnNewCustomerCol');
 
-const bsCustomerModal = new bootstrap.Modal(customerModal);
+//const bsCustomerModal = new bootstrap.Modal(customerModal);
+const bsCustomerModal = bootstrap.Modal.getOrCreateInstance(customerModal);
+customerModal.addEventListener('hidden.bs.modal', () => {
+    document.body.classList.remove('modal-open');
+    document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+});
 
 let allCustomers = [];
 
@@ -48,9 +54,80 @@ const fetchCustomers = async () => {
     }
 };
 
+const clearErrors = (form) => {
+    const alert = form.querySelector("[data-form-alert]");
+    if (alert) {
+        alert.textContent = '';
+        alert.classList.add("d-none");
+    }
+
+    form.querySelectorAll(".is-invalid").forEach((input) => {
+        input.classList.remove("is-invalid");
+    });
+
+    form.querySelectorAll("[data-error-for]").forEach((span) => {
+        span.textContent = '';
+    });
+};
+
+const clearFieldError = (input, form) => {
+    input.classList.remove('is-invalid');
+
+    const errorSpan = form.querySelector(`[data-error-for="${input.name}"]`);
+
+    if (errorSpan) {
+        errorSpan.textContent = '';
+    }
+
+    if (form.querySelectorAll('.is-invalid').length === 0) {
+        const alert = form.querySelector('[data-form-alert]');
+        if (alert) {
+            alert.textContent = '';
+            alert.classList.add('d-none');
+        }
+    }
+};
+
+createForm.querySelectorAll('input, textarea').forEach((input) => {
+    input.addEventListener('keyup', function (e) {
+        clearFieldError(e.target, createForm);
+    });
+});
+
+const showErrors = (form, responseData) => {
+    clearErrors(form);
+
+    const alert = form.querySelector("[data-form-alert]");
+    if (alert) {
+        alert.textContent = 'Name must not empty';
+        alert.classList.remove("d-none");
+    }
+
+    const errorList = responseData.errors || {};
+
+    for (const name in errorList) {
+        const messages = errorList[name];
+
+        const input = form.querySelector(`[name="${name}"]`);
+        const feedback = form.querySelector(`[data-error-for="${name}"]`);
+
+        if (input) {
+            input.classList.add("is-invalid");
+        }
+
+        if (feedback) {
+            feedback.textContent = messages[0];
+        }
+    }
+};
+
+
+
 // Open create modal
 const openCreateModal = () => {
     createForm.reset();
+    clearErrors(createForm);
+
     document.getElementById('customer_id').value = '';
 
     if (modalTitle) modalTitle.textContent = 'Add New Customer';
@@ -64,9 +141,11 @@ const openEditModal = (customerId) => {
 
     if (!customer) return;
 
+    clearErrors(createForm);
+
     document.getElementById('customer_id').value = customer.id;
-    createForm.customer_name.value = customer.name;
-    createForm.customer_phone.value = customer.phone;
+    createForm.name.value = customer.name;
+    createForm.phone.value = customer.phone;
 
     if (modalTitle) modalTitle.textContent = 'Edit Customer';
 
@@ -80,8 +159,8 @@ createForm.addEventListener('submit', async (e) => {
     const id = document.getElementById('customer_id').value;
 
     const data = {
-        name: createForm.customer_name.value,
-        phone: createForm.customer_phone.value,
+        name: createForm.name.value,
+        phone: createForm.phone.value,
     };
 
     const url = id ? `/customers/update/${id}` : '/customers/store';
@@ -100,16 +179,18 @@ createForm.addEventListener('submit', async (e) => {
 
         const responseData = await response.json();
 
-        if (!response.ok) {
-            alert(responseData.message || responseData.text || 'An error occurred');
+        if (responseData.status === 'error') {
+            showErrors(createForm, responseData);
             return;
         }
 
         if (responseData.status === 'success') {
-            alert(responseData.message);
+            showToast('success', responseData.message);
+
             bsCustomerModal.hide();
             createForm.reset();
-            fetchCustomers();
+
+            await fetchCustomers();
         }
 
     } catch (error) {
@@ -119,7 +200,13 @@ createForm.addEventListener('submit', async (e) => {
 
 // Delete customer
 const deleteCustomer = async (id) => {
-    if (!confirm('Are you sure you want to delete this customer?')) return;
+    const result = await showConfirm(
+        'Delete Customer',
+        'This customer will be permanently deleted.',
+        'Delete'
+    );
+
+    if (!result.isConfirmed) return;
 
     try {
         const response = await fetch(`/customers/delete/${id}`, {
@@ -134,13 +221,16 @@ const deleteCustomer = async (id) => {
         const responseData = await response.json();
 
         if (!response.ok) {
-            alert(responseData.message || responseData.text || 'An error occurred');
+            showToast(
+                'error',
+                responseData.message || responseData.text || 'An error occurred'
+            );
             return;
         }
 
         if (responseData.status === 'success') {
-            alert(responseData.message);
-            fetchCustomers();
+            showToast('success', responseData.message);
+            await fetchCustomers();
         }
 
     } catch (error) {
@@ -170,8 +260,20 @@ const formatPhoneNumber = (phoneInput) => {
 };
 
 // Button events
-if (btnCCexp) btnCCexp.addEventListener('click', openCreateModal);
-if (btnCCcol) btnCCcol.addEventListener('click', openCreateModal);
+if (btnCCexp) {
+    btnCCexp.addEventListener('click', (e) => {
+        e.preventDefault();
+        openCreateModal();
+    });
+}
+
+if (btnCCcol) {
+    btnCCcol.addEventListener('click', (e) => {
+        e.preventDefault();
+        openCreateModal();
+    });
+}
+
 
 fetchCustomers();
 
