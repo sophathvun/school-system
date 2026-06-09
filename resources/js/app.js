@@ -4,5 +4,5 @@ window.bootstrap = bootstrap;
 import "@tabler/core/dist/js/tabler.min.js";
 import "@tabler/core/dist/js/tabler-theme.js";
 import "./theme.js";
-import "./helpers/alert.js";
-import "./tabler-toasts/alert.js"
+import "./helpers/sweet-alert2.js";
+import "./tabler-toasts/alert.js";
