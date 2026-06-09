@@ -16,12 +16,20 @@ class CustomerController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'phone' => 'nullable|string|max:20'
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string', 'max:50'],
+            'phone' => ['nullable', 'string', 'max:20'],
         ]);
 
-        Customer::create($data);
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'message' =>  $validator->errors(),
+            ], 422);
+        }
+
+        Customer::create($validator->validated());
+
         return response()->json([
             'status' => 'success',
             'message' => 'Customer created successfully',
