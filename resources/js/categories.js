@@ -1,75 +1,80 @@
+const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+import { showToast, showConfirm } from "./helpers/alert";
+// DOM Elements
 const categoriesTable = document.getElementById("categoriesTable");
-const createForm = document.getElementById("createCategoryForm");
-const csrfToken = document
-    .querySelector('meta[name="csrf-token"]')
-    .getAttribute("content");
+const categoryForm = document.getElementById('createCategoryForm');
+const modalElement = document.getElementById('createCategoryModal');
+const modalTitle = document.getElementById('modalTitle');
+const submitBtn = document.getElementById('submitBtn');
 
-const createCategory = async () => {
-    const categoryName = createForm.category_name.value;
-    const description = createForm.description.value;
-    const status = createForm.status.value;
+// Action buttons
+const btnNewCategory = document.getElementById('btnNewCategory');
+const btnNewCategoryMobile = document.getElementById('btnNewCategoryMobile');
 
-    const data = {
-        category_name: categoryName,
-        description: description,
-        status: status,
-    };
+// Initialize modal
+const bsModal = new bootstrap.Modal(modalElement);
 
-    try {
-        const response = await fetch("/categories/store", {
-            method: "POST",
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": csrfToken,
-            },
-            body: JSON.stringify(data),
-        });
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`Request failed ${response.status}: ${errorText}`);
-        }
-        const responseData = await response.json();
-        if (responseData.status === "success") {
-            alert(responseData.message);
-            createForm.reset();
-            fetchCategories();
-        } else {
-            alert(responseData.message || "Unexpected response from server");
-        }
-    } catch (error) {
-        console.error("Error creating category:", error);
-    }
-};
+// Store all categories in memory
+let allCategories = [];
 
+//---- Fetch All Categories ----//
 const fetchCategories = async () => {
-    let row = "";
+    
+    let row = '';
     try {
-        const response = await fetch("/categories/fetch");
-        const categories = await response.json();
+        const response = await fetch('/categories/fetch');
+        allCategories = await response.json();
 
-        categories.forEach((category, index) => {
+        const isAactive = "<span class='badge bg-success-lt'>Active</span>";
+        const isInactive = "<span class='badge bg-danger-lt'>Inactive</span>";
+        
+        allCategories.forEach((category, index) => {
             row += `
             <tr>
                 <td>${index + 1}</td>
                 <td>${category.category_name}</td>
                 <td>${category.description}</td>
-                <td>${category.status ? "Active" : "Inactive"}</td>
-                <td>
-                    <a href="#" class="btn btn-primary btn-sm"><i class="ti ti-pencil icon"></i> Edit</a>
-                    <a href="#" class="btn btn-danger btn-sm"><i class="ti ti-trash icon"></i>Delete</a>
+                <td>${category.status ? isAactive : isInactive}</td>
+                <td class="text-center">
+                    <button onclick="categories.openEditModal(${category.id})" class="btn btn-primary btn-sm"><i class="ti ti-edit icon"></i>Edit</button>
+                    <button onclick="categories.deleteCategory(${category.id})" class="btn btn-danger btn-sm"><i class="ti ti-trash icon"></i>Delete</button>                
                 </td>
             </tr>`;
         });
         categoriesTable.innerHTML = row;
     } catch (error) {
-        console.error("Error fetching categories:", error);
+        console.error('Error fetching categories:', error);
     }
-};
+}
 
-createForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    createCategory();
-});
+// --- Open create category modal --- //
+const openCreateModal = () => {
+    categoryForm.reset();
+    document.getElementById('category_id').value = '';
+    modalTitle.textContent = 'Create Category';
+    submitBtn.textContent = 'Create';
+    bsModal.show();
+}
+
+// --- Open edit category modal --- //
+const openEditModal = (categoryId) => {
+    // Find category data inside the allCategories array
+    const category = allCategories.find(c => c.id === categoryId);
+    if (!category) return;
+
+    // Fill form with category data
+    document.getElementById('category_id').value = category.id;
+    categoryForm.category_name.value = category.category_name;
+    categoryForm.description.value = category.description;
+    categoryForm.status.value = category.status;
+
+    modalTitle.textContent = 'Edit Category';
+    submitBtn.textContent = 'Update';
+    bsModal.show();
+}
+
+window.categories = {
+    openEditModal,
+};
 
 fetchCategories();
