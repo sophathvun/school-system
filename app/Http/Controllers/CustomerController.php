@@ -38,7 +38,7 @@ class CustomerController extends Controller
 
     public function fetchData()
     {
-        $customers = Customer::all();
+        $customers = Customer::paginate(10);
         return response()->json($customers);
     }
 

@@ -31,14 +31,14 @@
             <div class="card-header">
                 <h3 class="card-title">Customers List</h3>
             </div>
-            <div class="table">
+            <div class="table-responsive table-vcenter text-nowrap">
                 <table class="table card-table">
                     <thead>
                         <tr>
                             <th>No.</th>
                             <th>Customer Name</th>
                             <th>Phone</th>
-                            <th>Actions</th>
+                            <th class="text-center">Actions</th>
                         </tr>
                     </thead>
                     <tbody id="customerTable">
@@ -48,6 +48,14 @@
                     </tbody>
                 </table>
             </div>
+             <div class="card-footer">
+                <div class="row g-2 justify-content-center justify-content-sm-between">
+                    <div class="col-auto d-flex align-items-center" id="pageInfor-container"></div>
+                    <div class="col-auto" id="pagination-container">
+                    </div>
+                </div>
+            </div>
+            
         </div>
     </div>
     <div class="modal modal-blur fade" id="createCustomerModal" tabindex="-1" role="dialog" aria-hidden="true">
