@@ -6,3 +6,5 @@ import "@tabler/core/dist/js/tabler-theme.js";
 import "./theme.js";
 import "./helpers/sweet-alert2.js";
 import "./tabler-toasts/alert.js";
+import "./helpers/tabler-alert.js";
+import "./helpers/pagination.js";

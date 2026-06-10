@@ -30,6 +30,29 @@
             <div class="card-header">
                 <h3 class="card-title">Units List</h3>
             </div>
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex">
+                    <div class="text-secondary">
+                        Show
+                        <div class="mx-2 d-inline-block">
+                            <select class="form-control form-control-sm" name="units-per-page" id="units-per-page">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        entries
+                    </div>
+                    <div class="ms-auto text-secondary">
+                        Search:
+                        <div class="ms-2 d-inline-block">
+                            <input type="text" id="units-search" class="form-control form-control-sm"
+                                aria-label="Search invoice">
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="table-responsive table-vcenter text-nowrap">
                 <table class="table card-table">
                     <thead>
@@ -53,7 +76,7 @@
                     <div class="col-auto d-flex align-items-center" id="pageInfor-container">
                         <p class="m-0 text-secondary">Showing <strong>1 to 8</strong> of <strong>16 entries</strong></p>
                     </div>
-                    <div class="col-auto" id="pagination-container">
+                    <div class="col-auto" id="units-pagination-container">
 
                     </div>
                 </div>

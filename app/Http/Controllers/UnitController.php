@@ -15,9 +15,17 @@ class UnitController extends Controller
     }
 
     // fetch all units
-    public function fetchData()
+    public function fetchData(Request $request)
     {
-        $units = Unit::paginate(10);
+        $perPage = $request->query('perPage') ?? 10;
+        $search = $request->query('search') ?? '';
+
+        $units = Unit::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where('unit_name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            })->paginate($perPage);
+
         return response()->json($units);
     }
 

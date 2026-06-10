@@ -51,7 +51,7 @@
              <div class="card-footer">
                 <div class="row g-2 justify-content-center justify-content-sm-between">
                     <div class="col-auto d-flex align-items-center" id="pageInfor-container"></div>
-                    <div class="col-auto" id="pagination-container">
+                    <div class="col-auto" id="customer-pagination-container">
                     </div>
                 </div>
             </div>
