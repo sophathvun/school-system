@@ -3,6 +3,8 @@ const csrfToken = document
     .getAttribute("content");
 import { showToast, showConfirm, showSuccess } from "./helpers/tabler-alert";
 import { showAlert } from "./helpers/sweet-alert2";
+import { renderPagination, renderPageInfo } from "./helpers/pagination";
+
 // DOM Elements
 const unitsTable = document.getElementById("unitsTable");
 const unitForm = document.getElementById("unitForm");
@@ -17,90 +19,21 @@ const btnNewUnitMobile = document.getElementById("btnNewUnitMobile");
 // Initialize modal
 const bsModal = new bootstrap.Modal(modalElement);
 
-// Pagination
-const renderPagination = (res) => {
-    const container = document.getElementById("pagination-container");
-
-    let html = `<ul class="pagination m-0 ms-auto">`;
-
-    // Previous button
-    html += `
-        <li class="page-item ${res.current_page === 1 ? "disabled" : ""}">
-            <a class="page-link" href="#" tabindex="-1" aria-disabled="true" data-page="${res.current_page - 1}">
-                <i class="ti ti-chevron-left icon icon-1"></i>
-            </a>
-        </li>`;
-
-
-    // Show only 5 pages
-    let startPage = Math.max(1, res.current_page - 2);
-    let endPage = Math.min(res.last_page, res.current_page + 2);
-
-    // Fix when near beginning
-    if (res.current_page <= 3) {
-        endPage = Math.min(5, res.last_page);
-    }
-
-    // Fix when near end
-    if (res.current_page >= res.last_page - 2) {
-        startPage = Math.max(1, res.last_page - 4);
-    }
-
-    // Page numbers
-    for (let i = startPage; i <= endPage; i++) {
-        html += `
-        <li class="page-item ${i === res.current_page ? "active" : ""}">
-            <a class="page-link" href="#" data-page="${i}">
-                ${i}
-            </a>
-        </li>
-    `;
-    }
-
-    // Next button
-    html += `
-        <li class="page-item ${res.current_page === res.last_page ? "disabled" : ""}">
-            <a class="page-link" href="#" tabindex="-1" aria-disabled="true" data-page="${res.current_page + 1}">
-                <i class="ti ti-chevron-right icon icon-1"></i>
-            </a>
-        </li>`;
-
-    html += `</ul>`;
-    container.innerHTML = html;
-
-    // Event listener for pagination
-    container.querySelectorAll(".page-link").forEach((link) => {
-        link.addEventListener("click", (e) => {
-            e.preventDefault();
-
-            const page = parseInt(link.dataset.page);
-
-            if (page < 1 || page > res.last_page || page === res.current_page) {
-                return;
-            }
-
-            fetchUnits(page);
-        });
-    });
-};
-
-// Page information
-const renderPageInfo = (res) => {
-    const container = document.getElementById("pageInfor-container");
-    let html = `
-            <p class="m-0 text-secondary">Showing <strong>${res.from} to ${res.to}</strong> of <strong>${res.total} entries</strong></p>
-    `;
-    container.innerHTML = html;
-};
-
 // Store all units in memory
 let allUnits = [];
 
+// Search units
+const searchInput = document.getElementById("units-search");
+
 //---- Fetch All Units ----//
-const fetchUnits = async (page = 1) => {
+const fetchUnits = async (page = 1, perPage = 10) => {
     let row = "";
+    const searchValue = searchInput ? searchInput.value : "";
+
     try {
-        const response = await fetch(`/units/fetch?page=${page}`);
+        const response = await fetch(
+            `/units/fetch?page=${page}&perPage=${perPage}&search=${searchValue}`,
+        );
         const result = await response.json();
         allUnits = result.data;
 
@@ -121,12 +54,25 @@ const fetchUnits = async (page = 1) => {
             </tr>`;
         });
         unitsTable.innerHTML = row;
-        renderPagination(result);
+        renderPagination(
+            result,
+            "units-pagination-container",
+            "units-per-page",
+            fetchUnits,
+        );
         renderPageInfo(result);
     } catch (error) {
         console.error("Error fetching units:", error);
     }
 };
+
+// Fetch per page
+const perPageInput = document.getElementById("units-per-page");
+const fetchPerPage = () => {
+    const perPage = parseInt(perPageInput.value);
+    fetchUnits(1, perPage);
+};
+perPageInput.addEventListener("change", fetchPerPage);
 
 // --- Open create unit modal --- //
 const openCreateModal = () => {
@@ -304,6 +250,7 @@ const deleteUnit = async (id) => {
 };
 
 btnNewUnit.addEventListener("click", openCreateModal);
+searchInput.addEventListener("keyup", fetchUnits);
 
 fetchUnits();
 
