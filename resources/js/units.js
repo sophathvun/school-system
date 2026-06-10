@@ -31,12 +31,30 @@ const renderPagination = (res) => {
             </a>
         </li>`;
 
+
+    // Show only 5 pages
+    let startPage = Math.max(1, res.current_page - 2);
+    let endPage = Math.min(res.last_page, res.current_page + 2);
+
+    // Fix when near beginning
+    if (res.current_page <= 3) {
+        endPage = Math.min(5, res.last_page);
+    }
+
+    // Fix when near end
+    if (res.current_page >= res.last_page - 2) {
+        startPage = Math.max(1, res.last_page - 4);
+    }
+
     // Page numbers
-    for (let i = 1; i <= res.last_page; i++) {
+    for (let i = startPage; i <= endPage; i++) {
         html += `
-            <li class="page-item ${res.current_page === i ? "active" : ""}">
-                <a class="page-link" href="#" data-page="${i}">${i}</a>
-            </li>`;
+        <li class="page-item ${i === res.current_page ? "active" : ""}">
+            <a class="page-link" href="#" data-page="${i}">
+                ${i}
+            </a>
+        </li>
+    `;
     }
 
     // Next button

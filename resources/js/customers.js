@@ -18,23 +18,95 @@ customerModal.addEventListener('hidden.bs.modal', () => {
 
 let allCustomers = [];
 
+//Pagingation
+const renderPagination = (res) => {
+    const container = document.getElementById("pagination-container");
+    if (!container) return;
+
+    let html = `<ul class="pagination m-0 ms-auto">`;
+
+    html += `
+        <li class="page-item ${res.current_page === 1 ? "disabled" : ""}">
+            <a class="page-link" href="#" data-page="${res.current_page - 1}">
+                <i class="ti ti-chevron-left icon icon-1"></i>
+            </a>
+        </li>`;
+
+    let startPage = Math.max(1, res.current_page - 2);
+    let endPage = Math.min(res.last_page, res.current_page + 2);
+
+    if (res.current_page <= 3) {
+        endPage = Math.min(5, res.last_page);
+    }
+
+    if (res.current_page >= res.last_page - 2) {
+        startPage = Math.max(1, res.last_page - 4);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+        html += `
+            <li class="page-item ${i === res.current_page ? "active" : ""}">
+                <a class="page-link" href="#" data-page="${i}">
+                    ${i}
+                </a>
+            </li>`;
+    }
+
+    html += `
+        <li class="page-item ${res.current_page === res.last_page ? "disabled" : ""}">
+            <a class="page-link" href="#" data-page="${res.current_page + 1}">
+                <i class="ti ti-chevron-right icon icon-1"></i>
+            </a>
+        </li>`;
+
+    html += `</ul>`;
+    container.innerHTML = html;
+
+    container.querySelectorAll(".page-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+
+            const page = parseInt(link.dataset.page);
+
+            if (page < 1 || page > res.last_page || page === res.current_page) {
+                return;
+            }
+
+            fetchCustomers(page);
+        });
+    });
+};
+
+const renderPageInfo = (res) => {
+    const container = document.getElementById("pageInfor-container");
+    if (!container) return;
+
+    container.innerHTML = `
+        <p class="m-0 text-secondary">
+            Showing <strong>${res.from ?? 0} to ${res.to ?? 0}</strong>
+            of <strong>${res.total}</strong> entries
+        </p>`;
+};
+
 // Fetch customers
-const fetchCustomers = async () => {
+const fetchCustomers = async (page = 1) => {
     let row = '';
 
     try {
-        const response = await fetch('/customers/fetch');
-        allCustomers = await response.json();
+        const response = await fetch(`/customers/fetch?page=${page}`);
+        const result = await response.json();
+
+        allCustomers = result.data;
 
         allCustomers.forEach((customer, index) => {
             const formattedPhone = formatPhoneNumber(customer.phone);
 
             row += `
             <tr>
-                <td>${index + 1}</td>
+                <td>${result.from + index}</td>
                 <td>${customer.name}</td>
                 <td>${formattedPhone}</td>
-                <td>
+                <td class="text-center">
                     <button onclick="customers.openEditModal(${customer.id})" class="btn btn-primary btn-sm">
                         <i class="ti ti-pencil icon"></i>
                         Edit
@@ -48,6 +120,9 @@ const fetchCustomers = async () => {
         });
 
         customerTable.innerHTML = row;
+
+        renderPagination(result);
+        renderPageInfo(result);
 
     } catch (error) {
         console.error('Error fetching customers:', error);
