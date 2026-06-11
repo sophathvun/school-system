@@ -1,15 +1,17 @@
-const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-import { showToast, showConfirm } from "./helpers/alert";
+const csrfToken = document
+    .querySelector('meta[name="csrf-token"]')
+    .getAttribute("content");
+import { showAlert, showConfirm } from "./helpers/sweet-alert2";
 // DOM Elements
 const categoriesTable = document.getElementById("categoriesTable");
-const categoryForm = document.getElementById('createCategoryForm');
-const modalElement = document.getElementById('createCategoryModal');
-const modalTitle = document.getElementById('modalTitle');
-const submitBtn = document.getElementById('submitBtn');
+const categoryForm = document.getElementById("createCategoryForm");
+const modalElement = document.getElementById("createCategoryModal");
+const modalTitle = document.getElementById("modalTitle");
+const submitBtn = document.getElementById("submitBtn");
 
 // Action buttons
-const btnNewCategory = document.getElementById('btnNewCategory');
-const btnNewCategoryMobile = document.getElementById('btnNewCategoryMobile');
+const btnNewCategory = document.getElementById("btnNewCategory");
+const btnNewCategoryMobile = document.getElementById("btnNewCategoryMobile");
 
 // Initialize modal
 const bsModal = new bootstrap.Modal(modalElement);
@@ -19,15 +21,14 @@ let allCategories = [];
 
 //---- Fetch All Categories ----//
 const fetchCategories = async () => {
-    
-    let row = '';
+    let row = "";
     try {
-        const response = await fetch('/categories/fetch');
+        const response = await fetch("/categories/fetch");
         allCategories = await response.json();
 
         const isAactive = "<span class='badge bg-success-lt'>Active</span>";
         const isInactive = "<span class='badge bg-danger-lt'>Inactive</span>";
-        
+
         allCategories.forEach((category, index) => {
             row += `
             <tr>
@@ -43,35 +44,35 @@ const fetchCategories = async () => {
         });
         categoriesTable.innerHTML = row;
     } catch (error) {
-        console.error('Error fetching categories:', error);
+        console.error("Error fetching categories:", error);
     }
-}
+};
 
 // --- Open create category modal --- //
 const openCreateModal = () => {
     categoryForm.reset();
-    document.getElementById('category_id').value = '';
-    modalTitle.textContent = 'Create Category';
-    submitBtn.textContent = 'Create';
+    document.getElementById("category_id").value = "";
+    modalTitle.textContent = "Create Category";
+    submitBtn.textContent = "Create";
     bsModal.show();
-}
+};
 
 // --- Open edit category modal --- //
 const openEditModal = (categoryId) => {
     // Find category data inside the allCategories array
-    const category = allCategories.find(c => c.id === categoryId);
+    const category = allCategories.find((c) => c.id === categoryId);
     if (!category) return;
 
     // Fill form with category data
-    document.getElementById('category_id').value = category.id;
+    document.getElementById("category_id").value = category.id;
     categoryForm.category_name.value = category.category_name;
     categoryForm.description.value = category.description;
     categoryForm.status.value = category.status;
 
-    modalTitle.textContent = 'Edit Category';
-    submitBtn.textContent = 'Update';
+    modalTitle.textContent = "Edit Category";
+    submitBtn.textContent = "Update";
     bsModal.show();
-}
+};
 
 window.categories = {
     openEditModal,
