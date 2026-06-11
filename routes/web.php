@@ -4,6 +4,7 @@
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -29,3 +30,7 @@ Route::delete('/customers/delete/{id}', [CustomerController::class, 'delete']);
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
 Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
 Route::get('/categories/fetch', [CategoryController::class, 'fetchData'])->name('categories.fetch');
+
+Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+Route::get('/products/fetch', [ProductController::class, 'fetchData'])->name('products.fetch');
+Route::post('/products/store', [ProductController::class, 'store'])->name('products.store');
