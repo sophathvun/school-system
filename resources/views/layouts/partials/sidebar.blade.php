@@ -250,6 +250,14 @@
                         <span class="nav-link-title">Customers</span>
                     </a>
                 </li>
+                                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('suppliers.index') }}">
+                        <span class="nav-link-icon d-md-none d-lg-inline-block">
+                            <i class="ti ti-users icon"></i>
+                        </span>
+                        <span class="nav-link-title">Suppliers</span>
+                    </a>
+                </li>
             </ul>
             <!-- END NAVBAR MENU -->
         </div>

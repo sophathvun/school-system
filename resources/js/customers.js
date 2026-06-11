@@ -12,6 +12,9 @@ const modalTitle = document.getElementById("customerModalTitle");
 const btnCCexp = document.getElementById("btnNewCustomerExp");
 const btnCCcol = document.getElementById("btnNewCustomerCol");
 
+const searchInput = document.getElementById("customer-search");
+const perPageInput = document.getElementById("customer-per-page");
+
 //const bsCustomerModal = new bootstrap.Modal(customerModal);
 const bsCustomerModal = bootstrap.Modal.getOrCreateInstance(customerModal);
 customerModal.addEventListener("hidden.bs.modal", () => {
@@ -22,13 +25,30 @@ customerModal.addEventListener("hidden.bs.modal", () => {
 let allCustomers = [];
 
 // Fetch customers
-const fetchCustomers = async (page = 1) => {
+
+const fetchPerPage = () => {
+    const perPage = parseInt(perPageInput.value);
+    fetchCustomers(1, perPage);
+};
+
+perPageInput.addEventListener("change", fetchPerPage);
+
+searchInput.addEventListener("keyup", () => {
+    const perPage = parseInt(perPageInput.value);
+    fetchCustomers(1, perPage);
+});
+
+
+const fetchCustomers = async (page = 1, perPage = 10) => {
     let row = "";
+    const searchValue = searchInput ? searchInput.value : "";
 
     try {
-        const response = await fetch(`/customers/fetch?page=${page}`);
-        const result = await response.json();
+        const response = await fetch(
+            `/customers/fetch?page=${page}&perPage=${perPage}&search=${searchValue}`,
+        );
 
+        const result = await response.json();
         allCustomers = result.data;
 
         allCustomers.forEach((customer, index) => {
@@ -57,8 +77,10 @@ const fetchCustomers = async (page = 1) => {
         renderPagination(
             result,
             "customer-pagination-container",
+            "customer-per-page",
             fetchCustomers,
         );
+
         renderPageInfo(result);
     } catch (error) {
         console.error("Error fetching customers:", error);
@@ -99,22 +121,16 @@ const clearFieldError = (input, form) => {
     }
 };
 
-createForm.querySelectorAll("input, textarea").forEach((input) => {
-    input.addEventListener("keyup", function (e) {
-        clearFieldError(e.target, createForm);
-    });
-});
-
-const showErrors = (form, responseData) => {
+const showErrors = (form, error) => {
     clearErrors(form);
 
     const alert = form.querySelector("[data-form-alert]");
     if (alert) {
-        alert.textContent = "Name must not empty";
+        alert.textContent = "Please fix the following errors:";
         alert.classList.remove("d-none");
     }
 
-    const errorList = responseData.errors || {};
+    const errorList = error.message || {};
 
     for (const name in errorList) {
         const messages = errorList[name];
@@ -131,6 +147,11 @@ const showErrors = (form, responseData) => {
         }
     }
 };
+createForm.querySelectorAll("input, textarea").forEach((input) => {
+    input.addEventListener("keyup", function (e) {
+        clearFieldError(e.target, createForm);
+    });
+});
 
 // Open create modal
 const openCreateModal = () => {
@@ -232,8 +253,8 @@ const deleteCustomer = async (id) => {
             showToast(
                 "error",
                 responseData.message ||
-                    responseData.text ||
-                    "An error occurred",
+                responseData.text ||
+                "An error occurred",
             );
             return;
         }
