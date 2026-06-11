@@ -36,9 +36,18 @@ class CustomerController extends Controller
         ]);
     }
 
-    public function fetchData()
+   public function fetchData(Request $request)
     {
-        $customers = Customer::paginate(10);
+        $perPage = $request->query('perPage') ?? 10;
+        $search = $request->query('search') ?? '';
+
+        $customers = Customer::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            })
+            ->paginate($perPage);
+
         return response()->json($customers);
     }
 
@@ -50,12 +59,11 @@ class CustomerController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Validation failed',
-                'errors' => $validator->errors(),
-            ], 422);
-        }
+        return response()->json([
+            'status' => 'error',
+            'message' => $validator->errors(),
+        ], 422);
+    }
 
         $customer = Customer::findOrFail($id);
         $customer->update($validator->validated());

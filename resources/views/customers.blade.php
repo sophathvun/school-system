@@ -31,6 +31,30 @@
             <div class="card-header">
                 <h3 class="card-title">Customers List</h3>
             </div>
+            <div class="card-body border-bottom py-3">
+                <div class="d-flex">
+                    <div class="text-secondary">
+                        Show
+                        <div class="mx-2 d-inline-block">
+                            <select class="form-control form-control-sm" name="customer-per-page" id="customer-per-page">
+                                <option value="10">10</option>
+                                <option value="20">20</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                        entries
+                    </div>
+
+                    <div class="ms-auto text-secondary">
+                        Search:
+                        <div class="ms-2 d-inline-block">
+                            <input type="text" id="customer-search" class="form-control form-control-sm"
+                                aria-label="Search customer">
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="table-responsive table-vcenter text-nowrap">
                 <table class="table card-table">
                     <thead>
