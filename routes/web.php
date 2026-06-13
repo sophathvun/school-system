@@ -13,6 +13,7 @@ Route::get('/', function () {
     return view('layouts.app');
 });
 
+//Unit
 Route::get('/units', [UnitController::class, 'index'])->name('units.index');
 Route::post('/units/store', [UnitController::class, 'store'])->name('units.store');
 Route::get('/units/fetch', [UnitController::class, 'fetchData'])->name('units.fetch');
@@ -27,10 +28,12 @@ Route::get('/customers/fetch', [CustomerController::class, 'fetchData'])->name('
 Route::put('/customers/update/{id}', [CustomerController::class, 'update']);
 Route::delete('/customers/delete/{id}', [CustomerController::class, 'delete']);
 
-
+//Category
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
-Route::post('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
+Route::get('/categories/store', [CategoryController::class, 'store'])->name('categories.store');
 Route::get('/categories/fetch', [CategoryController::class, 'fetchData'])->name('categories.fetch');
+Route::put('/categories/update/{id}', [CategoryController::class, 'update']);
+Route::delete('/categories/delete/{id}', [CategoryController::class, 'delete']);
 
 
 //Supplier
