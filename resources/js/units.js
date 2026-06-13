@@ -40,10 +40,12 @@ const fetchUnits = async (page = 1, perPage = 10) => {
         const isAactive = "<span class='badge bg-success-lt'>Active</span>";
         const isInactive = "<span class='badge bg-danger-lt'>Inactive</span>";
 
+        const rowNumber = (result.current_page - 1) * perPage;
+
         allUnits.forEach((unit, index) => {
             row += `
             <tr>
-                <td>${index + 1}</td>
+                <td>${rowNumber + index + 1}</td>
                 <td>${unit.unit_name}</td>
                 <td>${unit.description}</td>
                 <td>${unit.status ? isAactive : isInactive}</td>

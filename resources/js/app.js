@@ -8,3 +8,4 @@ import "./helpers/sweet-alert2.js";
 import "./tabler-toasts/alert.js";
 import "./helpers/tabler-alert.js";
 import "./helpers/pagination.js";
+import "./helpers/helper.js";

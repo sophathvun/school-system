@@ -65,7 +65,7 @@
     </div>
     <div class="col-4">
         <label class="form-label">Image</label>
-        <input type="text" class="form-control" name="image" id="image" placeholder="Enter image">
+        <input type="file" class="form-control" name="image" id="image" placeholder="Enter image">
         <span class="invalid-feedback" data-error-for="image"></span>
     </div>
     <div class="col-4">

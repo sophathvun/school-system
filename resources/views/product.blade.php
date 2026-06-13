@@ -58,16 +58,12 @@
                     <thead>
                         <tr>
                             <th>No.</th>
-                            <th>Product Code</th>
-                            <th>Product Name</th>
-                            <th>Description</th>
+                            <th>Product</th>
                             <th>Category</th>
-                            <th>Unit</th>
                             <th>Cost Price</th>
                             <th>Selling Price</th>
                             <th>Stock Quantity</th>
                             <th>Reorder Level</th>
-                            <th>Image</th>
                             <th>Status</th>
                             <th class="text-center">Actions</th>
                         </tr>

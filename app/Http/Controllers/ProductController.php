@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class ProductController extends Controller
@@ -19,7 +20,7 @@ class ProductController extends Controller
         $perPage = $request->query('perPage') ?? 10;
         $search = $request->query('search') ?? '';
 
-        $products = Product::query()
+        $products = Product::with(['category', 'unit'])
             ->when($search, function ($query) use ($search) {
                 $query->where('product_name', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%");
@@ -42,7 +43,7 @@ class ProductController extends Controller
             'selling_price' => ['required', 'numeric', 'min:0'],
             'stock_quantity' => ['required', 'numeric', 'min:0'],
             'reorder_level' => ['required', 'numeric', 'min:0'],
-            'image' => ['nullable', 'string'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'status' => ['required', 'boolean'],
         ]);
 
@@ -54,6 +55,16 @@ class ProductController extends Controller
         }
 
         $data = $validator->validated();
+        if ($request->hasFile('image')) {
+
+            // Delete old image
+            if (!empty($products->image) && Storage::disk('public')->exists($products->image)) {
+                Storage::disk('public')->delete($products->image);
+            }
+
+            $fileName = time() . '_' . uniqid() . '.' . $request->image->getClientOriginalExtension();
+            $data['image'] = $request->image->storeAs('products', $fileName, 'public');
+        }
 
         Product::create($data);
         return response()->json([

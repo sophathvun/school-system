@@ -4,6 +4,7 @@ const csrfToken = document
 import { showToast, showConfirm, showSuccess } from "./helpers/tabler-alert";
 import { showAlert } from "./helpers/sweet-alert2";
 import { renderPagination, renderPageInfo } from "./helpers/pagination";
+import { formateCurrency } from "./helpers/helper";
 
 // DOM Elements
 const productsTable = document.getElementById("productsTable");
@@ -40,20 +41,28 @@ const fetchProducts = async (page = 1, perPage = 10) => {
         const isAactive = "<span class='badge bg-success-lt'>Active</span>";
         const isInactive = "<span class='badge bg-danger-lt'>Inactive</span>";
 
+        const renderImage = (image) => {
+            return `<img src="storage/${image}" class="avatar avatar-2 me-2" alt="Product Image">`;
+        };
+
         allProducts.forEach((product, index) => {
             row += `
             <tr>
                 <td>${index + 1}.</td>
-                <td>${product.product_code}</td>
-                <td>${product.product_name}</td>
-                <td>${product.description}</td>
-                <td>${product.category_id}</td>
-                <td>${product.unit_id}</td>
-                <td>${product.cost_price}</td>
-                <td>${product.selling_price}</td>
-                <td>${product.stock_quantity}</td>
-                <td>${product.reorder_level}</td>
-                <td>${product.image}</td>
+                <td>
+                    <div class="d-flex py-1 align-items-center">
+                        ${renderImage(product.image)}
+                        <div class="flex-fill">
+                            <div class="text-bold">${product.product_name}</div>
+                            <div class="text-secondary">${product.product_code}</div>
+                        </div>
+                    </div>
+                </td>
+                <td>${product.category.category_name}</td>
+                <td>${formateCurrency(product.cost_price)}</td>
+                <td>${formateCurrency(product.selling_price)}</td>
+                <td><span class='badge bg-orange-lt'>${product.stock_quantity}</span> ${product.unit.unit_name} </td>
+                <td>${product.reorder_level} <span class='badge bg-orange-lt'>${product.unit.unit_name}</span></td>
                 <td>${product.status ? isAactive : isInactive}</td>
                 <td class="text-center">
                     <button onclick="products.openEditModal(${product.id})" class="btn btn-primary btn-sm"><i class="ti ti-pencil icon"></i>Edit</button>
@@ -178,32 +187,20 @@ const showErrors = (form, error) => {
 // --- Create and update unit --- //
 productForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const id = document.getElementById("product_id").value;
-    const productCode = productForm.product_code.value;
-    const productName = productForm.product_name.value;
-    const description = productForm.description.value;
-    const categoryId = productForm.category_id.value;
-    const unitId = productForm.unit_id.value;
-    const costPrice = productForm.cost_price.value;
-    const sellingPrice = productForm.selling_price.value;
-    const stockQuantity = productForm.stock_quantity.value;
-    const reorderLevel = productForm.reorder_level.value;
-    const image = productForm.image.value;
-    const status = productForm.status.value;
 
-    const data = {
-        product_code: productCode,
-        product_name: productName,
-        description: description,
-        category_id: categoryId,
-        unit_id: unitId,
-        cost_price: costPrice,
-        selling_price: sellingPrice,
-        stock_quantity: stockQuantity,
-        reorder_level: reorderLevel,
-        image: image,
-        status: status,
-    };
+    const id = document.getElementById("product_id").value;
+    const formData = new FormData();
+    formData.append("product_code", productForm.product_code.value);
+    formData.append("product_name", productForm.product_name.value);
+    formData.append("description", productForm.description.value);
+    formData.append("category_id", productForm.category_id.value);
+    formData.append("unit_id", productForm.unit_id.value);
+    formData.append("cost_price", productForm.cost_price.value);
+    formData.append("selling_price", productForm.selling_price.value);
+    formData.append("stock_quantity", productForm.stock_quantity.value);
+    formData.append("reorder_level", productForm.reorder_level.value);
+    formData.append("image", productForm.image.files[0]); // get the first file
+    formData.append("status", productForm.status.value);
 
     const url = id ? `/products/update/${id}` : "/products/store";
     const method = id ? "PUT" : "POST";
@@ -212,11 +209,9 @@ productForm.addEventListener("submit", async (e) => {
         const response = await fetch(url, {
             method: method,
             headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
                 "X-CSRF-TOKEN": csrfToken,
             },
-            body: JSON.stringify(data),
+            body: formData,
         });
 
         const responseData = await response.json();
