@@ -1,3 +1,4 @@
+<div class="alert alert-danger d-none" role="alert" data-form-alert></div>
 <div class="row g-3">
     <input type="hidden" name="category_id" id="category_id">
     <div class="col-12">
