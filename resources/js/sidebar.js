@@ -223,6 +223,45 @@ document.addEventListener("DOMContentLoaded", function () {
             controls.appendChild(removeBtn);
             listItem.appendChild(controls);
             sidebarFavoritesList.appendChild(listItem);
+            // Enable drag-and-drop reordering
+            listItem.draggable = true;
+            listItem.dataset.href = favorite.href;
+
+            listItem.addEventListener("dragstart", (e) => {
+                e.dataTransfer.effectAllowed = "move";
+                e.dataTransfer.setData("text/plain", favorite.href);
+                listItem.classList.add("dragging");
+            });
+
+            listItem.addEventListener("dragend", (e) => {
+                listItem.classList.remove("dragging");
+                const items = sidebarFavoritesList.querySelectorAll("li");
+                items.forEach((it) => it.classList.remove("drag-over"));
+            });
+
+            listItem.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = "move";
+                listItem.classList.add("drag-over");
+            });
+
+            listItem.addEventListener("dragleave", (e) => {
+                listItem.classList.remove("drag-over");
+            });
+
+            listItem.addEventListener("drop", (e) => {
+                e.preventDefault();
+                const href = e.dataTransfer.getData("text/plain");
+                if (!href) return;
+                const fromIndex = sidebarFavorites.findIndex((it) => it.href === href);
+                const toIndex = sidebarFavorites.findIndex((it) => it.href === favorite.href);
+                if (fromIndex === -1 || toIndex === -1 || fromIndex === toIndex) return;
+                const item = sidebarFavorites.splice(fromIndex, 1)[0];
+                sidebarFavorites.splice(toIndex, 0, item);
+                saveFavorites(sidebarFavorites);
+                renderSidebarFavorites();
+                updateFavoriteButtons();
+            });
         });
     };
 
