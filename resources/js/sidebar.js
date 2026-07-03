@@ -142,11 +142,27 @@ document.addEventListener("DOMContentLoaded", function () {
             link.className = "text-body text-decoration-none flex-grow-1 me-2";
             link.textContent = favorite.label;
 
+            // Move up button
+            const moveUpBtn = document.createElement("button");
+            moveUpBtn.type = "button";
+            moveUpBtn.className = "btn btn-sm btn-icon p-0 text-secondary me-2";
+            moveUpBtn.setAttribute("aria-label", "Move up");
+            moveUpBtn.innerHTML = "<i class='ti ti-arrow-narrow-up'></i>";
+
+            // Move down button
+            const moveDownBtn = document.createElement("button");
+            moveDownBtn.type = "button";
+            moveDownBtn.className =
+                "btn btn-sm btn-icon p-0 text-secondary me-2";
+            moveDownBtn.setAttribute("aria-label", "Move down");
+            moveDownBtn.innerHTML = "<i class='ti ti-arrow-narrow-down'></i>";
+
             const removeBtn = document.createElement("button");
             removeBtn.type = "button";
             removeBtn.className = "btn btn-sm btn-icon p-0 text-danger";
             removeBtn.setAttribute("aria-label", "Remove favorite");
             removeBtn.innerHTML = "<i class='ti ti-x'></i>";
+
             removeBtn.addEventListener("click", (event) => {
                 event.preventDefault();
                 event.stopPropagation();
@@ -158,8 +174,54 @@ document.addEventListener("DOMContentLoaded", function () {
                 updateFavoriteButtons();
             });
 
+            const index = sidebarFavorites.findIndex(
+                (item) => item.href === favorite.href,
+            );
+
+            moveUpBtn.disabled = index <= 0;
+            moveDownBtn.disabled =
+                index === -1 || index >= sidebarFavorites.length - 1;
+
+            moveUpBtn.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const i = sidebarFavorites.findIndex(
+                    (it) => it.href === favorite.href,
+                );
+                if (i > 0) {
+                    const tmp = sidebarFavorites[i - 1];
+                    sidebarFavorites[i - 1] = sidebarFavorites[i];
+                    sidebarFavorites[i] = tmp;
+                    saveFavorites(sidebarFavorites);
+                    renderSidebarFavorites();
+                    updateFavoriteButtons();
+                }
+            });
+
+            moveDownBtn.addEventListener("click", (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const i = sidebarFavorites.findIndex(
+                    (it) => it.href === favorite.href,
+                );
+                if (i > -1 && i < sidebarFavorites.length - 1) {
+                    const tmp = sidebarFavorites[i + 1];
+                    sidebarFavorites[i + 1] = sidebarFavorites[i];
+                    sidebarFavorites[i] = tmp;
+                    saveFavorites(sidebarFavorites);
+                    renderSidebarFavorites();
+                    updateFavoriteButtons();
+                }
+            });
+
             listItem.appendChild(link);
-            listItem.appendChild(removeBtn);
+            // group controls to the right
+            const controls = document.createElement("div");
+            controls.className = "d-flex align-items-center";
+            controls.appendChild(moveUpBtn);
+            controls.appendChild(moveDownBtn);
+            controls.appendChild(removeBtn);
+            listItem.appendChild(controls);
             sidebarFavoritesList.appendChild(listItem);
         });
     };
@@ -253,7 +315,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             "important",
                         );
                     }
-                    
                 });
 
                 dropdownColumns.forEach((column) => {
